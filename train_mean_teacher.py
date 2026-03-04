@@ -584,7 +584,10 @@ def train(hyp, opt, device, callbacks):
             stop = stopper(epoch=epoch, fitness=fi)
             if fi > best_fitness:
                 best_fitness = fi
-            log_vals = list(mloss) + list(results) + lr
+            # Pass only the 3 supervised losses (box, obj, cls) to the logger;
+            # the 4th slot (consistency) is tracked in the progress bar only.
+            # The stock logger's self.keys has exactly 13 entries: 3 train + 4 metrics + 3 val + 3 lr.
+            log_vals = list(mloss[:3]) + list(results) + lr
             callbacks.run("on_fit_epoch_end", log_vals,
                           epoch, best_fitness, fi)
 
@@ -648,7 +651,7 @@ def train(hyp, opt, device, callbacks):
                     )
                     if is_coco:
                         callbacks.run("on_fit_epoch_end", list(
-                            mloss) + list(results) + lr, epoch, best_fitness, fi)
+                            mloss[:3]) + list(results) + lr, epoch, best_fitness, fi)
 
         callbacks.run("on_train_end", last, best, epoch, results)
 
